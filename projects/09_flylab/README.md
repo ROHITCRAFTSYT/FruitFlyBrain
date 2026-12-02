@@ -125,7 +125,11 @@ Physics-transfer success (random arenas in full MuJoCo, same evaluator
 throughout): **67%** (first version) → **86%** (domain randomization, fresh
 curriculum) → **57%** (shared brain after a long curriculum: forgetting) →
 per-skill brains with continuous physics-validated training:
-<!-- FINAL_TRANSFER --> see [`training/TRAINING.md`](training/TRAINING.md) (updated live).
+<!-- FINAL_TRANSFER --> **100%** (70/70 runs, 95% Wilson CI 95-100%; measured
+2026-12-02 with `evaluate_physics.py --n 10`, seed 2024: 10 random arenas per
+skill, all 7 skills 10/10 in physics; surrogate 100% on all but escape-a-smell,
+9/10). Raw numbers in [`outputs/physics_transfer.json`](outputs/physics_transfer.json);
+live per-skill status in [`training/TRAINING.md`](training/TRAINING.md).
 
 ## Brain playground (in the browser)
 

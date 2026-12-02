@@ -1,0 +1,55 @@
+{
+  "n_per_skill": 10,
+  "overall_physics_success": 1.0,
+  "skills": [
+    {
+      "task": "walk_forward",
+      "skill": "Walk forward",
+      "n": 10,
+      "surrogate_success": 1.0,
+      "physics_success": 1.0
+    },
+    {
+      "task": "turn",
+      "skill": "Turn in place",
+      "n": 10,
+      "surrogate_success": 1.0,
+      "physics_success": 1.0
+    },
+    {
+      "task": "goto",
+      "skill": "Go to a location",
+      "n": 10,
+      "surrogate_success": 1.0,
+      "physics_success": 1.0
+    },
+    {
+      "task": "odor_seek",
+      "skill": "Find food by smell",
+      "n": 10,
+      "surrogate_success": 1.0,
+      "physics_success": 1.0
+    },
+    {
+      "task": "odor_avoid",
+      "skill": "Escape a bad smell",
+      "n": 10,
+      "surrogate_success": 0.9,
+      "physics_success": 1.0
+    },
+    {
+      "task": "light_seek",
+      "skill": "Walk toward light",
+      "n": 10,
+      "surrogate_success": 1.0,
+      "physics_success": 1.0
+    },
+    {
+      "task": "light_avoid",
+      "skill": "Hide from light",
+      "n": 10,
+      "surrogate_success": 1.0,
+      "physics_success": 1.0
+    }
+  ]
+}

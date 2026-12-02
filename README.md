@@ -54,7 +54,8 @@ walking controller.
 - **7 skills, 7 brains.** Each skill has its **own neural network and its own
   training process**, so learning one skill never overwrites another. An
   earlier single shared brain forgot skills: it fell from 86% to 57% physics
-  success after a long curriculum.
+  success after a long curriculum. The per-skill brains now score **100% (70/70)**
+  on random physics arenas with the same evaluator (2026-12-02).
 - **Continuous training with physics in the loop.** Each round runs 100
   Evolution-Strategies generations in a surrogate body calibrated against
   physics, then validates in real MuJoCo. A brain is only replaced when it does

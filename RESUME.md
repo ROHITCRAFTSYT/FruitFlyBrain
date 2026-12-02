@@ -25,7 +25,8 @@ projects spanning network science, unsupervised learning, and graph ML.
 - Diagnosed **catastrophic forgetting** in a shared multi-task network (57%
   physics success after a 9-lesson curriculum) and replaced it with **per-skill
   brains trained continuously with physics-in-the-loop validation**,
-  keep-the-best selection and held-out physics tests.
+  keep-the-best selection and held-out physics tests: all 7 skills reached
+  **100% physics success (70/70 random arenas)**, up from 57%.
 - Profiled and optimized a MuJoCo control loop **~20× faster** (controller
   sub-stepping at 1 kHz with verified gait fidelity).
 
