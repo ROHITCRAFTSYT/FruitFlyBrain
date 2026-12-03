@@ -91,17 +91,17 @@ automatically as training improves it.*
 </p>
 
 <!-- BRAINS:START -->
-**Status on 2026-12-03** (rewritten daily by `daily.py`; the [dashboard](https://rohitcraftsyt.github.io/FruitFlyBrain/projects/09_flylab/dashboard/) is live):
+**Status on 2026-12-04** (rewritten daily by `daily.py`; the [dashboard](https://rohitcraftsyt.github.io/FruitFlyBrain/projects/09_flylab/dashboard/) is live):
 
 | Skill brain | Rounds | Physics validation | **Held-out physics test** (95% CI) | Fresh-arena check | Status |
 |---|---:|---:|---:|---:|---|
-| Walk forward | 615 | 100% of 24 | **100% of 32** (89%–100%) | 100% of 16 (2026-12-03) | ✅ optimal |
-| Turn in place | 1540 | 100% of 24 | **97% of 32** (84%–99%) | 100% of 16 (2026-12-03) | ✅ optimal |
-| Go to a location | 477 | 100% of 24 | **100% of 32** (89%–100%) | 100% of 16 (2026-12-03) | ✅ optimal |
-| Find food by smell | 384 | 100% of 24 | **100% of 32** (89%–100%) | 100% of 16 (2026-12-03) | ✅ optimal |
-| Escape a bad smell | 1280 | 100% of 24 | **97% of 32** (84%–99%) | 100% of 16 (2026-12-03) | ✅ optimal |
-| Walk toward light | 688 | 100% of 24 | **100% of 32** (89%–100%) | 100% of 16 (2026-12-03) | ✅ optimal |
-| Hide from light | 989 | 100% of 24 | **100% of 32** (89%–100%) | 100% of 16 (2026-12-03) | ✅ optimal |
+| Walk forward | 651 | 100% of 24 | **100% of 32** (89%–100%) | 100% of 16 (2026-12-04) | ✅ optimal |
+| Turn in place | 1597 | 100% of 24 | **97% of 32** (84%–99%) | 100% of 16 (2026-12-04) | ✅ optimal |
+| Go to a location | 507 | 100% of 24 | **100% of 32** (89%–100%) | 100% of 16 (2026-12-04) | ✅ optimal |
+| Find food by smell | 407 | 100% of 24 | **100% of 32** (89%–100%) | 100% of 16 (2026-12-04) | ✅ optimal |
+| Escape a bad smell | 1331 | 100% of 24 | **97% of 32** (84%–99%) | 100% of 16 (2026-12-04) | ✅ optimal |
+| Walk toward light | 715 | 100% of 24 | **100% of 32** (89%–100%) | 100% of 16 (2026-12-04) | ✅ optimal |
+| Hide from light | 1036 | 100% of 24 | **100% of 32** (89%–100%) | 100% of 16 (2026-12-04) | ✅ optimal |
 <!-- BRAINS:END -->
 
 **How it got here** (full [engineering log](projects/09_flylab/README.md#making-skills-survive-the-jump-to-physics-engineering-log)):
