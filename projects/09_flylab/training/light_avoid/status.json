@@ -1,9 +1,9 @@
 {
   "task": "light_avoid",
-  "round": 1043,
-  "generations": 104300,
-  "physics_runs": 25304,
-  "stale": 0,
+  "round": 1049,
+  "generations": 104900,
+  "physics_runs": 25448,
+  "stale": 2,
   "best": {
     "round": 159,
     "physics_val": 1.0,
