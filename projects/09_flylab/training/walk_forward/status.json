@@ -1,9 +1,9 @@
 {
   "task": "walk_forward",
-  "round": 659,
-  "generations": 65900,
-  "physics_runs": 15894,
-  "stale": 2,
+  "round": 662,
+  "generations": 66200,
+  "physics_runs": 15966,
+  "stale": 1,
   "best": {
     "round": 485,
     "physics_val": 1.0,
