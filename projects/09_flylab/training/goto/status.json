@@ -1,8 +1,8 @@
 {
   "task": "goto",
-  "round": 544,
-  "generations": 54400,
-  "physics_runs": 13006,
+  "round": 548,
+  "generations": 54800,
+  "physics_runs": 13102,
   "stale": 0,
   "best": {
     "round": 176,
