@@ -1,8 +1,8 @@
 {
   "task": "light_seek",
-  "round": 741,
-  "generations": 74100,
-  "physics_runs": 14664,
+  "round": 745,
+  "generations": 74500,
+  "physics_runs": 14760,
   "stale": 2,
   "best": {
     "round": 375,
