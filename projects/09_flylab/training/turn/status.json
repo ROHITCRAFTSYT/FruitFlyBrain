@@ -1,9 +1,9 @@
 {
   "task": "turn",
-  "round": 1844,
-  "generations": 184400,
-  "physics_runs": 44502,
-  "stale": 0,
+  "round": 1845,
+  "generations": 184500,
+  "physics_runs": 44526,
+  "stale": 1,
   "best": {
     "round": 80,
     "physics_val": 1.0,
