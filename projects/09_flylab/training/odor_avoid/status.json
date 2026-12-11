@@ -1,9 +1,9 @@
 {
   "task": "odor_avoid",
-  "round": 1557,
-  "generations": 155700,
-  "physics_runs": 34706,
-  "stale": 0,
+  "round": 1562,
+  "generations": 156200,
+  "physics_runs": 34826,
+  "stale": 1,
   "best": {
     "round": 373,
     "physics_val": 1.0,
