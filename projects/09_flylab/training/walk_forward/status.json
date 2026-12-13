@@ -1,8 +1,8 @@
 {
   "task": "walk_forward",
-  "round": 883,
-  "generations": 88300,
-  "physics_runs": 21270,
+  "round": 887,
+  "generations": 88700,
+  "physics_runs": 21366,
   "stale": 2,
   "best": {
     "round": 485,

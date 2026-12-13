@@ -1,9 +1,9 @@
 {
   "task": "odor_seek",
-  "round": 555,
-  "generations": 55500,
-  "physics_runs": 12814,
-  "stale": 3,
+  "round": 557,
+  "generations": 55700,
+  "physics_runs": 12862,
+  "stale": 1,
   "best": {
     "round": 240,
     "physics_val": 1.0,
