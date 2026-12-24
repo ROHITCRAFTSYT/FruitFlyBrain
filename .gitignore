@@ -11,6 +11,7 @@ projects/09_flylab/state/brain_history.json
 projects/09_flylab/training/*/candidate.npy
 projects/09_flylab/training/*/best.npy
 projects/09_flylab/training/*/*.tmp
+projects/09_flylab/training/*.tmp
 projects/09_flylab/training/logs/
 projects/09_flylab/outputs/lessons/
 projects/09_flylab/outputs/fly_diary.html

@@ -120,6 +120,7 @@ Every fix below came from watching the physics fly fail and measuring why:
 | Light direction is computed from the **thorax**, but the eyes sit **0.26 mm** farther forward | measured (`realism_checks.py`): a lamp 1 / 2 / 5 mm away at 60° from the thorax is at 74.5° / 66.9° / 62.6° from the eyes, so the bearing error is largest exactly where `light_seek` stops | **not changed**: it alters what the light brains see, so it would void their scores. [Backlog B4](../../docs/realism-backlog.md) |
 | Physics settings re-verified against FlyGym 2.1 itself, with no change needed | `flygym/assets/model/neuromechfly/mujoco_globals.yaml`: timestep **1e-4 s (10 kHz)**, gravity 9810 mm/s², Euler integrator. 42 actuated leg DoFs. Controller every 10 steps = **1 kHz**. Body mass summed from `rigging.yaml` = **1.00 mg**, in line with the ~10 µN weight of a typical fly (Dickinson & Götz 1996, *J Exp Biol* 199:2085; the ~1 mg conversion is ours). Aristae measured at (0.517, ±0.188) mm vs 0.52 / ±0.19 in `world.py`. Full-stride speed 16.3 mm/s vs 16.2 in the calibration | none |
 | The Playground parity CI has been **red since 2026-10-27**, although the browser port is exact | the polished `light_seek` brain parks under the lamp, where the light-change input (×200) amplifies 1e-15 rounding differences between V8 and NumPy to 2e-8, which exceeds the 1e-9 bound. Re-synced to Python's state before every step, the port agrees to ≤8e-14, and the verdicts agree 14/14 | `check_core.mjs` now checks the port step by step (bound 1e-9) and the free run separately (same verdict, pose within 1e-6 mm; worst seen 2.6e-10 mm) |
+| 2026-12-24 a polish trainer exited with code 1 twice (30 Nov, 24 Dec) while writing `TRAINING.md` | both tracebacks end in `os.replace` with `PermissionError` (WinError 32 and 5): the trainers shared one temp file name, and Windows refuses the replace while another process has the file open. A stress copy with two writers and one reader failed **1802 of 2783** writes | `_atomic_write` uses a temp file per process and retries for about 5 s: **0 of 359** writes failed in the same stress copy. Regression test in `tests/test_atomic_write.py`. Nothing about training changed |
 
 Physics-transfer success (random arenas in full MuJoCo, same evaluator
 throughout): **67%** (first version) → **86%** (domain randomization, fresh
@@ -294,7 +295,7 @@ Flags: `--no-video` (physics but no rendering, faster), `--no-physics`
 | `reflexes.py` | innate reflexes used to seed brains that can't get started (chemotaxis, escape) |
 | `playground/` | in-browser brain playground (see above) |
 | `realism_checks.py` | read-only re-measurement of the body facts the senses rely on (timestep, aristae, eyes, gait) |
-| `tests/` | polish-rollback and daily-commit tests; the rest of the suite lives in the repo's top-level `tests/` |
+| `tests/` | polish-rollback, daily-commit and atomic-write tests; the rest of the suite lives in the repo's top-level `tests/` |
 
 ## Honest limits
 

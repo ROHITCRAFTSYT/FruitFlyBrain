@@ -187,10 +187,25 @@ def _now() -> str:
     return datetime.now().isoformat(timespec="seconds")
 
 
+REPLACE_ATTEMPTS = 50
+REPLACE_WAIT_S = 0.1
+
+
 def _atomic_write(path: Path, text: str) -> None:
-    tmp = path.with_suffix(path.suffix + ".tmp")
+    """Replace `path` in one step. Trainers share TRAINING.md and git reads it, and
+    Windows refuses the replace while another process has the file open, so the
+    temp file is private to this process and the replace is retried for ~5 s."""
+    tmp = path.with_suffix(f"{path.suffix}.{os.getpid()}.tmp")
     tmp.write_text(text, encoding="utf-8")
-    os.replace(tmp, path)
+    for attempt in range(1, REPLACE_ATTEMPTS + 1):
+        try:
+            os.replace(tmp, path)
+            return
+        except PermissionError:
+            if attempt == REPLACE_ATTEMPTS:
+                tmp.unlink(missing_ok=True)
+                raise
+            time.sleep(REPLACE_WAIT_S)
 
 
 # ---------------------------------------------------------------------------
