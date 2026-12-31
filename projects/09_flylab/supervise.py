@@ -40,6 +40,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import tasks as T
+from git_sync import sync
 from train_brains import LEVELS, TRAIN_DIR, write_summary
 from train_brains import is_optimal as optimal
 
@@ -128,9 +129,10 @@ def push_progress() -> None:
                      + f", physics val {b.get('physics_val', 0):.0%} of {b.get('n', 6)}, round {st['round']}")
     msg = "FlyLab: continuous training progress\n\n" + "\n".join(lines) + f"\n\n{TRAILER}\n"
     c = git("commit", "-q", "-m", msg)
-    git("pull", "-q", "--rebase", "--autostash", "origin", "main")   # don't fail if GitHub is ahead
+    problem = sync(REPO)                                     # don't fail if GitHub is ahead
     p = git("push", "-q", "origin", "HEAD")
-    say(f"git commit/push: {'ok' if not c.returncode and not p.returncode else (c.stderr + p.stderr).strip()}")
+    errors = [e.strip() for e in (c.stderr if c.returncode else "", problem, p.stderr if p.returncode else "") if e]
+    say("git commit/push: " + ("\n".join(errors) or "ok"))
 
 
 def main() -> None:
