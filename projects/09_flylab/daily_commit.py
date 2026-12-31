@@ -31,13 +31,14 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import shutil
 import subprocess
 import sys
 import time
 from collections.abc import Callable
 from datetime import date, datetime
 from pathlib import Path
+
+from git_sync import busy_reason, git, sync
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
@@ -49,7 +50,6 @@ TASKS = ["walk_forward", "turn", "goto", "odor_seek", "odor_avoid", "light_seek"
 # What supervise.py publishes (relative to the FlyLab folder / the repo root).
 FLYLAB_PATHS = ["training", "state/brains", "dashboard/videos"]
 REPO_PATHS = ["README.md", "docs/gifs"]
-LOCK_STALE_S = 15 * 60
 OptimalFn = Callable[[dict], bool] | None
 
 
@@ -64,22 +64,6 @@ def log(flylab: Path, msg: str) -> None:
         fh.write(f"{datetime.now().isoformat(timespec='seconds')}  {msg}\n")
     if sys.stdout:                       # pythonw has no console
         print(msg)
-
-
-def git_exe() -> str:
-    found = shutil.which("git")
-    if found:
-        return found
-    for cand in (r"C:\Program Files\Git\cmd\git.exe", r"C:\Program Files (x86)\Git\cmd\git.exe"):
-        if Path(cand).exists():
-            return cand
-    return "git"
-
-
-def git(repo: Path, *args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run([git_exe(), *args], cwd=repo, capture_output=True, text=True,
-                          encoding="utf-8", errors="replace",
-                          creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
 
 
 # ---------------------------------------------------------------- snapshot
@@ -150,27 +134,6 @@ def snapshot_entry(repo: Path, flylab: Path, today: date, is_optimal: OptimalFn 
 # ---------------------------------------------------------------- committing
 
 
-def busy_reason(repo: Path) -> str | None:
-    gd = Path(git(repo, "rev-parse", "--absolute-git-dir").stdout.strip() or repo / ".git")
-    for marker, why in (("rebase-merge", "a rebase"), ("rebase-apply", "a rebase/am"),
-                        ("MERGE_HEAD", "a merge"), ("CHERRY_PICK_HEAD", "a cherry-pick"),
-                        ("BISECT_LOG", "a bisect")):
-        if (gd / marker).exists():
-            return f"repo is in the middle of {why}"
-    lock = gd / "index.lock"
-    if lock.exists() and time.time() - lock.stat().st_mtime > LOCK_STALE_S and not git_running():
-        lock.unlink(missing_ok=True)     # left behind by a killed git; nothing is using it
-    return None
-
-
-def git_running() -> bool:
-    if sys.platform != "win32":
-        return True                      # can't tell cheaply: assume busy, never delete the lock
-    r = subprocess.run(["tasklist", "/FI", "IMAGENAME eq git.exe", "/NH"], capture_output=True, text=True,
-                       creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-    return "git.exe" in r.stdout
-
-
 def done_today(repo: Path, today: date) -> str | None:
     r = git(repo, "log", f"--since={today.isoformat()} 00:00", "--fixed-strings",
             f"--grep={SUBJECT} {today.isoformat()}", "--format=%h", "-1")
@@ -222,9 +185,9 @@ def run(repo: Path = REPO, flylab: Path = HERE, today: date | None = None, push:
             h = git(repo, "rev-parse", "--short", "HEAD").stdout.strip()
             res = f"committed {h}: {SUBJECT} {today.isoformat()} ({len(extra)} output file(s) included)"
             if push:
-                git(repo, "pull", "-q", "--rebase", "--autostash", "origin", branch)
+                problem = sync(repo, branch)
                 p = git(repo, "push", "-q", "origin", "HEAD")
-                res += "; pushed" if not p.returncode else f"; push failed: {p.stderr.strip()[:200]}"
+                res += "; pushed" if not p.returncode else f"; push failed: {(problem or p.stderr.strip())[:200]}"
             return out(res)
         last = (c.stderr or c.stdout).strip()
         if (h := done_today(repo, today)):             # someone else committed it meanwhile
