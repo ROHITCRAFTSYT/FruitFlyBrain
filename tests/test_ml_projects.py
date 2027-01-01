@@ -89,6 +89,30 @@ def test_edge_features_shape_and_reciprocity_flag():
     np.testing.assert_allclose(X[:, dim], np.log1p(strength[si]))
 
 
+def test_held_out_reverse_edge_does_not_change_features():
+    """Scoring (i, j) must not reveal that (j, i) exists when (j, i) is held out."""
+    n = 80                                                  # > EMB_DIM, for the SVD
+    rng = np.random.default_rng(3)
+    keys = rng.choice(n * n, size=600, replace=False)
+    pre, post = keys // n, keys % n
+    keep = (pre != post) & ~((pre == 1) & (post == 0)) & ~((pre == 0) & (post == 1))
+    pre, post = np.r_[pre[keep], 0], np.r_[post[keep], 1]   # (0, 1) is a training edge
+    w = np.ones(len(pre))
+    train = np.ones(len(pre), dtype=bool)
+    si, tj = np.array([0, 1]), np.array([1, 0])
+
+    without = p08.training_featurizer(pre, post, w, train, n)(si, tj)
+    # the same training graph, plus the held-out reverse edge (1, 0)
+    pre2, post2, w2 = np.r_[pre, 1], np.r_[post, 0], np.r_[w, 1.0]
+    held_out = p08.training_featurizer(pre2, post2, w2, np.r_[train, False], n)(si, tj)
+    np.testing.assert_allclose(held_out, without)
+    assert without[:, -1].tolist() == [0.0, 1.0]            # the training edge (0, 1) still counts
+
+    # control: once (1, 0) is a training edge, the reciprocal flag does turn on
+    in_train = p08.training_featurizer(pre2, post2, w2, np.r_[train, True], n)(si, tj)
+    assert in_train[:, -1].tolist() == [1.0, 1.0]
+
+
 def test_truncated_svd_is_deterministic():
     from scipy import sparse
     M = sparse.random(80, 80, density=0.1, random_state=0, format="csr")
@@ -108,6 +132,6 @@ def test_metrics_files_are_consistent_with_readme():
     assert m06["mlp"]["accuracy"] == pytest.approx(0.876, abs=1e-3)                 # README: 87.6%
     assert m06["baseline_majority"]["accuracy"] == pytest.approx(0.113, abs=1e-3)   # README: 11.3%
     assert m07["normalized_mutual_info"] == pytest.approx(0.59, abs=5e-3) and m07["n_clusters"] == 53
-    assert m08["roc_auc"] == pytest.approx(0.971, abs=5e-4)
-    assert m08["pr_auc_average_precision"] == pytest.approx(0.968, abs=5e-4)
+    assert m08["roc_auc"] == pytest.approx(0.970, abs=5e-4)
+    assert m08["pr_auc_average_precision"] == pytest.approx(0.967, abs=5e-4)
     assert isinstance(pd.Series(m08), pd.Series)

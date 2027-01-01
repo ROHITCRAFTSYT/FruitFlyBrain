@@ -332,24 +332,18 @@ def p07() -> None:
 # --- 08: link-prediction model training (ROC sharpening) -------------------
 def p08() -> None:
     import importlib.util
-    from scipy import sparse
     from sklearn.ensemble import HistGradientBoostingClassifier
     from sklearn.metrics import roc_auc_score, roc_curve
-    from sklearn.preprocessing import normalize
     spec = importlib.util.spec_from_file_location("lp", PROJ / "08_synapse_link_prediction" / "link_prediction.py")
     lp = importlib.util.module_from_spec(spec); spec.loader.exec_module(lp)
     conn, neurons = hemibrain()
     ids = neurons.bodyId.values; idx = {b: i for i, b in enumerate(ids)}; n = len(ids)
     pre = conn.bodyId_pre.map(idx).values; post = conn.bodyId_post.map(idx).values
     w = conn.weight.values.astype(float)
-    keys = np.sort(pre.astype(np.int64) * n + post)
+    keys = np.sort(pre.astype(np.int64) * n + post)     # all edges: for sampling non-edges only
     rng = np.random.default_rng(lp.RANDOM_STATE)
     test = rng.random(len(pre)) < lp.TEST_FRAC; tr = ~test
-    A = sparse.coo_matrix((w[tr], (pre[tr], post[tr])), (n, n)).tocsr()
-    eo = lp.TruncatedSVD_fit(normalize(A, "l1", axis=1)); ei = lp.TruncatedSVD_fit(normalize(A.T.tocsr(), "l1", axis=1))
-    os_, is_ = np.asarray(A.sum(1)).ravel(), np.asarray(A.sum(0)).ravel()
-    od, idg = np.diff(A.indptr), np.diff(A.tocsc().indptr)
-    F = lambda s, t: lp.edge_features(s, t, eo, ei, os_, is_, od, idg, keys, n)
+    F = lp.training_featurizer(pre, post, w, tr, n)
     tp = rng.choice(np.where(tr)[0], lp.N_TRAIN_PAIRS, replace=False)
     te = rng.choice(np.where(test)[0], lp.N_TEST_PAIRS, replace=False)
     ni, nj = lp.sample_non_edges(n, keys, len(tp), rng); ti, tj = lp.sample_non_edges(n, keys, len(te), rng)

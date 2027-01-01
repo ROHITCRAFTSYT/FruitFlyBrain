@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import json
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 import matplotlib
@@ -98,6 +99,33 @@ def edge_features(
     return np.hstack([had, struct])
 
 
+def training_featurizer(
+    pre: np.ndarray,
+    post: np.ndarray,
+    w: np.ndarray,
+    train_mask: np.ndarray,
+    n: int,
+) -> Callable[[np.ndarray, np.ndarray], np.ndarray]:
+    """Return feats(si, tj), with everything it looks up built from TRAINING edges only."""
+    pre_tr, post_tr = pre[train_mask], post[train_mask]
+    A_tr = sparse.coo_matrix((w[train_mask], (pre_tr, post_tr)), shape=(n, n)).tocsr()
+    emb_out = TruncatedSVD_fit(normalize(A_tr, norm="l1", axis=1))
+    emb_in = TruncatedSVD_fit(normalize(A_tr.T.tocsr(), norm="l1", axis=1))
+
+    out_str = np.asarray(A_tr.sum(axis=1)).ravel()
+    in_str = np.asarray(A_tr.sum(axis=0)).ravel()
+    out_deg = np.diff(A_tr.indptr)
+    in_deg = np.diff(A_tr.tocsc().indptr)
+    # reciprocal lookup: a held-out reverse edge (j, i) must look like "no edge"
+    train_keys = np.sort(pre_tr.astype(np.int64) * n + post_tr.astype(np.int64))
+
+    def feats(si: np.ndarray, tj: np.ndarray) -> np.ndarray:
+        return edge_features(si, tj, emb_out, emb_in, out_str, in_str,
+                             out_deg, in_deg, train_keys, n)
+
+    return feats
+
+
 def main() -> None:
     print("Loading hemibrain...")
     conn, neurons = load_hemibrain()
@@ -110,7 +138,8 @@ def main() -> None:
     w = conn["weight"].to_numpy(dtype=np.float64)
     m_edges = len(pre)
 
-    # full edge key set (for non-edge sampling / reciprocity lookups)
+    # full edge key set, for non-edge sampling only: a sampled negative must not be
+    # a real edge, held out or not. Features must never see these keys.
     all_keys = np.sort(pre.astype(np.int64) * n + post.astype(np.int64))
 
     rng = np.random.default_rng(RANDOM_STATE)
@@ -118,21 +147,8 @@ def main() -> None:
     tr = ~test_mask
     print(f"  {m_edges:,} edges -> {tr.sum():,} train / {test_mask.sum():,} test")
 
-    # ---- embeddings from TRAINING graph only --------------------------------
     print("Learning node embeddings from the training graph...")
-    A_tr = sparse.coo_matrix((w[tr], (pre[tr], post[tr])), shape=(n, n)).tocsr()
-    emb_out = TruncatedSVD_fit(normalize(A_tr, norm="l1", axis=1))
-    emb_in = TruncatedSVD_fit(normalize(A_tr.T.tocsr(), norm="l1", axis=1))
-
-    out_str = np.asarray(A_tr.sum(axis=1)).ravel()
-    in_str = np.asarray(A_tr.sum(axis=0)).ravel()
-    out_deg = np.diff(A_tr.indptr)
-    A_tr_csc = A_tr.tocsc()
-    in_deg = np.diff(A_tr_csc.indptr)
-
-    def feats(si: np.ndarray, tj: np.ndarray) -> np.ndarray:
-        return edge_features(si, tj, emb_out, emb_in, out_str, in_str,
-                             out_deg, in_deg, all_keys, n)
+    feats = training_featurizer(pre, post, w, tr, n)
 
     # ---- build train / test sets --------------------------------------------
     print("Sampling positive / negative pairs...")
