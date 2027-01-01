@@ -238,9 +238,9 @@ separating the families.
 <p align="center"><img src="docs/gifs/p07_embedding_unfolding.gif" width="60%" alt="embedding unfolding"></p>
 
 ### 08 · [Synapse link prediction](projects/08_synapse_link_prediction) · graph ML
-Does neuron A synapse onto neuron B? The split is leakage-free (embeddings are
-learned from training edges only). Gradient boosting reaches **0.971 ROC-AUC /
-0.968 PR-AUC** on held-out connections. The animation shows the ROC curve
+Does neuron A synapse onto neuron B? The split is leakage-free (embeddings and
+all pair features come from training edges only). Gradient boosting reaches
+**0.970 ROC-AUC / 0.967 PR-AUC** on held-out connections. The animation shows the ROC curve
 sharpening as trees are added.
 
 <p align="center"><img src="docs/gifs/p08_linkpred_training.gif" width="55%" alt="link prediction training"></p>
@@ -263,7 +263,7 @@ fresh download on 2026-11-05 with the pinned versions (see
 | 05 | 3-D morphology | interactive neuron viewer | linked to Project 01's hubs | — | `outputs/neurons_3d.html` |
 | 06 | Cell-type classifier | accuracy · macro-F1 (53 families) | RF **88.2%** · 0.85, MLP 87.6% · 0.85 | majority class 11.3% | `outputs/metrics.json` |
 | 07 | Unsupervised cell typing | NMI · ARI · purity (53 clusters) | **0.593** · 0.273 · 63% | no labels used to cluster | `outputs/metrics.json` |
-| 08 | Synapse link prediction | ROC-AUC · PR-AUC (held-out edges) | **0.971** · 0.968 | 0.5 for chance | `outputs/metrics.json` |
+| 08 | Synapse link prediction | ROC-AUC · PR-AUC (held-out edges) | **0.970** · 0.967 | 0.5 for chance | `outputs/metrics.json` |
 | 09 | FlyLab | brains optimal on held-out physics tests | **<!-- OPT -->7 of 7<!-- /OPT -->** | per-skill table above, with 95% CIs | `projects/09_flylab/training/TRAINING.md` |
 
 📄 **[`RESUME.md`](RESUME.md)** has paste-ready, quantified résumé bullets for all of this.
@@ -281,7 +281,9 @@ fresh download on 2026-11-05 with the pinned versions (see
 - **Seeds are fixed.** Projects 06–08 use `RANDOM_STATE = 42`. On
   2026-11-05 all eight projects were re-run from a fresh download; every
   committed CSV, JSON and TXT output came out **byte-identical**. Only the PNGs
-  differ, because they depend on the matplotlib version and fonts.
+  differ, because they depend on the matplotlib version and fonts. Project 08
+  was re-run on 2027-01-02 after its reciprocal-edge feature was restricted to
+  training edges (ROC-AUC 0.9711 → 0.9699, PR-AUC 0.9684 → 0.9667).
 - **One documented exception.** Project 04's committed `outputs/` come from
   `simulate.py --seed-type EPG --steps 60`, not from the defaults. The ER-pulse
   numbers in the table above are from the defaults.
