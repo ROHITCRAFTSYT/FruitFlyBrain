@@ -14,15 +14,17 @@ the other — the classic *link-prediction* task, on a real brain, with a
 2. learn directed node embeddings (SVD of output/input profiles) from the
    **training graph only**
 3. pair features: compatibility of source's output embedding with target's input
-   embedding (Hadamard) + degree/strength/reciprocity (69 features)
+   embedding (Hadamard) + degree/strength/reciprocity (69 features), all
+   looked up in the **training graph only**: a held-out reverse edge counts as
+   "no edge"
 4. train HistGradientBoosting on 240k train pairs; evaluate on 80k held-out pairs
 
 **Results** (held-out edges vs. sampled non-edges)
 
 | Metric | Value |
 |---|---|
-| ROC-AUC | **0.971** |
-| PR-AUC (average precision) | 0.968 |
+| ROC-AUC | **0.970** |
+| PR-AUC (average precision) | 0.967 |
 
 The model recovers unseen synaptic connections with 97% ROC-AUC — the learned
 embeddings capture real wiring rules, not memorized edges (they never saw the
